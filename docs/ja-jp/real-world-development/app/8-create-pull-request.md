@@ -1,71 +1,79 @@
 ---
-title: "レッスン 8 - 機能の PR の作成とマージ"
-description: "フィルター機能、指示、スキルの更新、QA プロファイル、テストをまとめてレビューし、PR を作成して Agent Merge を使用します。"
+title: "レッスン 8 - 機能 PR の作成とマージ"
+description: "フィルター機能、指示、スキルの更新、QA profile、test をまとめてレビューし、PR を作成して Agent Merge を使用します。"
 authors:
   - geektrainer
-lastUpdated: 2026-09-17
+lastUpdated: 2026-10-22
 ---
 
-フィルター機能の実装、指示の更新、スキルの更新、品質保証 (QA) プロファイル、テストを1つのブランチに保存しました。これらをまとめてレビューし、pull request を作成します。星評価の pull request (PR) は自分でマージしましたが、今回は **Agent Merge** にプロセスの管理を任せます。
+フィルター機能の実装、instruction の更新、skill の更新、quality assurance (QA) profile、test を1つの branch に保存しました。これらをまとめてレビューし、pull request を作成します。星評価の pull request (PR) は自分でマージしました。今回は **Agent Merge** に PR process を管理してもらいます。
 
 > [!NOTE]
-> 通常は、機能、指示の更新、スキルの更新、QA エージェントをいくつかの別々の PR に分けます。ワークショップを円滑に進めるため、フィルター機能と品質に関するワークフロー全体を1つのセッションとブランチで進め、そのすべての作業をこの PR にまとめました。
+> 通常は、機能、instruction の更新、skill の更新、QA agent を複数の PR に分けます。ワークショップを効率よく進めるため、フィルター機能と品質 workflow 全体を1つの session と branch で進め、この PR にまとめています。
 
-このレッスンでは、次の内容を学習します。
+このレッスンでは、次のことを行います。
 
-- Agent Merge の概要と、マージのライフサイクルを自動化する仕組みを学ぶ。
-- 機能の PR 全体と検証の証拠を確認する。
-- レビュー後にのみ Agent Merge を承認し、PR のマージを確認する。
+- Agent Merge とは何か、merge lifecycle をどう自動化するかを学びます。
+- 機能 PR 全体と検証結果を確認します。
+- レビュー後にのみ Agent Merge を許可し、PR がマージされたことを確認します。
 
 ## シナリオ
 
-フィルター機能のワークフロー全体を通じて、Copilot を使用して機能の計画、実装、検証を行いました。Tailspin Toys は、マージの承認を開発者の管理下に置きながら、残りの PR 作業を自動化したいと考えています。
+フィルター機能の workflow 全体を通じて、Copilot で機能を計画、実装、検証しました。Tailspin Toys は、マージを許可する権限を開発者の管理下に置いたまま、残りの PR 作業を自動化したいと考えています。
 
-## Agent Merge の概要
+## Agent Merge とは
 
-**Agent Merge** を使うと、Copilot app で pull request をマージするまでの最終工程を自動化できます。有効にすると、アプリのセッションが pull request を読み取り、失敗した CI チェックの修正、レビューコメントへの対応、必要に応じたリベースなど、マージを妨げる問題に対処します。そして GitHub で許可され次第、pull request をマージします。バックグラウンドで動作し、アプリを再起動しても継続し、pull request がマージされると自動的に無効になります。
+**Agent Merge** は、GitHub Copilot app で pull request をマージするまでの残りの作業を自動化します。有効にすると、app の session が pull request を読み、マージを妨げている問題に対処します。たとえば、失敗した continuous integration (CI) check の修正、レビューコメントへの対応、必要な場合の rebase などです。GitHub が許可すると PR をマージします。処理はバックグラウンドで実行され、app を再起動しても継続し、PR がマージされると自動的に停止します。
 
-ここまでは、自分で **Merge pull request** を選択していました。Agent Merge に任せることもできますが、コードの編集やマージには引き続き明示的な承認が必要です。マージを許可する前に、許可される操作と作業内容をレビューしてください。
+これまでは自分で **Merge pull request** を選択していました。Agent Merge に任せることもできますが、コード編集とマージには明示的な許可が必要です。許可される操作と作業をレビューしてから、マージ権限を与えてください。
 
 ## Agent Merge で PR を管理する
 
-コードの作成とレビューが完了したので、Agent Merge に PR プロセスを管理させましょう。
+コードの作成とレビューが完了したので、Agent Merge に PR process を管理してもらいます。
 
-1. エージェントピッカーで **Default agent** を選択します。
-2. **Create PR** の横にあるドロップダウンを選択します。
-3. **Agent merge** を選択します。ボタンが **Agent merge** に変わります。
-4. **Agent merge** を選択し、Agent Merge のプロセスを開始します。
+1. agent picker で **Default agent** を選択します。
+2. **Create PR** の横にある dropdown を選択します。
+3. **Agent Merge** を選択します。button が **Agent Merge** に変わります。
+4. **Agent Merge** button を選択して処理を開始します。dropdown の項目を選択しただけでは開始されません。
 
-Agent Merge のプロセスが開始され、次の処理を行います。
+Agent Merge process が開始され、次の処理を行います。
 
-- タイトルと説明を含む pull request を作成します。
-- Issue からセッションを開始した場合は、説明の本文で関連する Issue を参照します。
-- リベースを行うか、ターゲットブランチとのマージ競合に対処します。
-- CI プロセスを監視し、すべてのチェックが成功することを確認します。
-- 他の開発者または Copilot code review からのフィードバックがないか PR を監視し、コメントを解決するために更新します。
-- 必要に応じて、すべてが成功した後に PR を自動的にマージできます。
+- title と説明を含む pull request を作成します。
+- Issue から session を開始していれば、説明本文で関連する Issue を参照します。
+- target branch に対して rebase を行うか、merge conflict に対処します。
+- CI を監視して、すべての check が成功することを確認します。
+- 他の開発者や Copilot code review からの feedback がないか PR を監視し、コメントを解決するために更新します。
+- 任意で、すべての check が成功した後に PR を自動的にマージします。
 
-すべてが成功したら Agent Merge が PR もマージするように設定します。
+すべての check が成功した後に、Agent Merge が PR もマージするよう許可しましょう。
 
-5. **Agent merge** の横にあるドロップダウンを選択します。
-6. **Merge pull request** の横にチェックが付いていることを確認します。
+5. マージを許可する前に、PR の diff と検証結果をレビューします。
+6. **Agent Merge** の横にある dropdown を選択します。
+7. **Merge pull request** の横にチェックが付いていることを確認します。
+8. 次の prompt で agent にマージを明示的に依頼します。
+
+    ```plaintext
+    Merge the PR once all required checks and approvals pass. Do not bypass repository protections.
+    ```
+
+9. 進捗を確認し、報告された問題を解決します。続行前に、PR の状態が **Merged** であることを確認します。マージ権限が有効になったことや agent が動作中であることは、マージ完了の確認にはなりません。
 
 > [!IMPORTANT]
-> Agent Merge は、リポジトリの保護や権限不足を回避しません。続行前にそれらの阻害要因を解消してください。
+> Agent Merge は repository の保護設定や権限不足を回避しません。続行する前に、それらの問題を解決してください。
 
 ## まとめと次のステップ
 
-コードの生成、テストと検証、pull request のプロセスなど、開発プロセスの複数の部分を自動化しました。具体的には、次の作業を行いました。
+コード生成、test と検証、pull request process など、開発プロセスの複数の部分を自動化しました。このレッスンでは、次のことを行いました。
 
-- Agent Merge の概要と、マージのライフサイクルを自動化する仕組みを学習した。
-- 機能の PR 全体と検証の証拠を確認した。
-- レビュー後にのみ Agent Merge を承認し、PR がマージされたことを確認した。
+- Agent Merge とは何か、merge lifecycle をどう自動化するかを学びました。
+- 機能 PR 全体と検証結果を確認しました。
+- レビュー後にのみ Agent Merge を許可し、PR がマージされたことを確認しました。
 
-次は、[既存のキャンバスを使用してトリアージキャンバスを作成し][next-lesson]、エージェントと一緒に作業を確認、計画、視覚化するための、より豊かな方法を学びます。
+次は[既存の canvas を使い、triage canvas を作成して][next-lesson]、agent と作業を確認、計画、視覚化するための、より豊かな方法を学びます。
 
 ## リソース
 
-- [GitHub Copilot app での Issue と pull request の管理][managing-issues-prs]
+- [GitHub Copilot app で Issue と pull request を管理する][managing-issues-prs]
 - [GitHub Copilot app について][about-copilot-app]
 
 [next-lesson]: ../9-canvases/
